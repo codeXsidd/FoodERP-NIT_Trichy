@@ -140,6 +140,33 @@ def approve_sales_order(
     if order.status not in ["DRAFT", "PENDING_APPROVAL", "SUBMITTED"]:
         raise HTTPException(status_code=400, detail=f"Cannot approve order with status '{order.status}'")
 
+    # The factory must see stock availability before approval. Return structured
+    # shortage details instead of approving an order that cannot currently be met.
+    shortages = []
+    for order_item in order.items:
+        product = db.query(Product).filter(Product.id == order_item.product_id).first()
+        if product is None:
+            raise HTTPException(status_code=404, detail=f"Product ID {order_item.product_id} not found")
+        remaining_required = max(order_item.quantity - order_item.dispatched_quantity, 0.0)
+        available = product.current_stock
+        if remaining_required > available:
+            shortages.append({
+                "product_id": product.id,
+                "product_name": product.name,
+                "requested_quantity": remaining_required,
+                "available_quantity": available,
+                "shortage_quantity": round(remaining_required - available, 3),
+                "unit": product.unit,
+            })
+    if shortages:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail={
+                "message": "Insufficient finished-goods stock. Adjust the order or complete additional production before approval.",
+                "shortages": shortages,
+            },
+        )
+
     order.status = "APPROVED"
     order.approved_by = current_user.username
     db.commit()
