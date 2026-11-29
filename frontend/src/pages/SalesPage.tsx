@@ -5,7 +5,8 @@ import { DataTable, type Column } from '../components/ui/DataTable';
 import { Modal } from '../components/ui/Modal';
 import { PageHeader } from '../components/ui/PageHeader';
 import { StatusBadge } from '../components/ui/StatusBadge';
-import type { Customer, Product, SalesOrder } from '../types';
+import type { Customer, Product, SalesOrder, SalesOrderStockCheck } from '../types';
+import { useAuth } from '../contexts/AuthContext';
 
 export const SalesPage: React.FC = () => {
   const [orders, setOrders] = useState<SalesOrder[]>([]);
@@ -13,6 +14,9 @@ export const SalesPage: React.FC = () => {
   const [products, setProducts] = useState<Product[]>([]);
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [stockChecks, setStockChecks] = useState<Record<number, SalesOrderStockCheck>>({});
+  const [stockCheckErrors, setStockCheckErrors] = useState<Record<number, string>>({});
+  const { user } = useAuth();
 
   const [customerId, setCustomerId] = useState('');
   const [productId, setProductId] = useState('');
@@ -27,6 +31,19 @@ export const SalesPage: React.FC = () => {
   }, []);
 
   const custName = (id: number) => customers.find((c) => c.id === id)?.name || `Customer #${id}`;
+
+  const handleStockCheck = async (orderId: number) => {
+    setStockCheckErrors((current) => ({ ...current, [orderId]: '' }));
+    try {
+      const result = await salesApi.stockCheck(orderId);
+      setStockChecks((current) => ({ ...current, [orderId]: result }));
+    } catch (err: unknown) {
+      const message =
+        (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail ||
+        'Unable to check current stock';
+      setStockCheckErrors((current) => ({ ...current, [orderId]: message }));
+    }
+  };
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -70,10 +87,35 @@ export const SalesPage: React.FC = () => {
               <Send className="w-3 h-3" /> Submit
             </button>
           )}
-          {(r.status === 'DRAFT' || r.status === 'PENDING_APPROVAL') && (
-            <button type="button" onClick={() => salesApi.approve(r.id).then(load)} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded bg-emerald-50 text-emerald-700 hover:bg-emerald-100">
-              <CheckCircle className="w-3 h-3" /> Approve
-            </button>
+          {user?.role === 'ADMIN' && (r.status === 'DRAFT' || r.status === 'PENDING_APPROVAL') && (
+            <>
+              <button
+                type="button"
+                onClick={() => handleStockCheck(r.id)}
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded bg-amber-50 text-amber-800 hover:bg-amber-100"
+              >
+                Check Stock
+              </button>
+              <button type="button" onClick={() => salesApi.approve(r.id).then(load)} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded bg-emerald-50 text-emerald-700 hover:bg-emerald-100">
+                <CheckCircle className="w-3 h-3" /> Approve
+              </button>
+            </>
+          )}
+          {stockCheckErrors[r.id] && (
+            <span className="text-xs text-rose-600">{stockCheckErrors[r.id]}</span>
+          )}
+          {stockChecks[r.id] && (
+            <div className={`basis-full mt-1 rounded-md px-2.5 py-2 text-xs ${stockChecks[r.id].sufficient ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-900'}`}>
+              {stockChecks[r.id].items.map((item) => (
+                <div key={item.product_id}>
+                  {item.product_name}: requested {item.requested_quantity} {item.unit}, available {item.available_quantity} {item.unit}
+                  {!item.sufficient && ` — shortage ${item.shortage_quantity} ${item.unit}`}
+                </div>
+              ))}
+              <div className="font-semibold mt-1">
+                {stockChecks[r.id].sufficient ? 'Stock is sufficient.' : 'Stock shortage detected. Review before approval.'}
+              </div>
+            </div>
           )}
         </div>
       ),
