@@ -14,12 +14,15 @@
 - `SALESMAN`: Customer management and Sales Order creation/submission.
 - `STOREKEEPER`: Master items, inventory adjustments, Purchase Orders, GRNs, and Dispatches.
 - `PRODUCTION_MANAGER`: Versioned BOMs and Production Order execution/completion.
-- `ACCOUNTANT`: GST Invoice generation, Customer/Supplier Payments, Factory Expenses, and Financial Reports.\n- `OWNER`: Read-only access to the dashboard, reports, and audit trail; no operational writes or user administration.
+- `ACCOUNTANT`: GST Invoice generation, Customer/Supplier Payments, Factory Expenses, and Financial Reports.
+- `OWNER`: Read-only access to the dashboard, reports, and audit trail; no operational writes or user administration.
 
 ## 3. Data Integrity & Accounting Guarantees
-- **Moving weighted-average receipts**: accepted raw-material purchase receipts update the material average cost using `(existing quantity × existing average rate + received quantity × receipt rate) ÷ new quantity`.\n- **Pre-approval stock visibility**: `GET /api/v1/sales/{order_id}/stock-check` reports requested, available and shortage quantities to support the admin's approval decision without silently converting the workflow into a hard block.\n- **Immutable Inventory Ledger**: Stock balances on master tables are only modified through `record_stock_movement()`, which prevents negative stock and writes an append-only `InventoryLedger` row + `AuditLog` entry.
+- **Moving weighted-average receipts**: accepted raw-material purchase receipts update the material average cost using `(existing quantity × existing average rate + received quantity × receipt rate) ÷ new quantity`.
+- **Pre-approval stock visibility**: `GET /api/v1/sales/{order_id}/stock-check` reports requested, available and shortage quantities to support the admin's approval decision without silently converting the workflow into a hard block.
+- **Immutable Inventory Ledger**: Stock balances on master tables are only modified through `record_stock_movement()`, which prevents negative stock and writes an append-only `InventoryLedger` row + `AuditLog` entry.
 - **Decimal GST Precision**: All CGST/SGST/IGST computations use Python `Decimal` (`ROUND_HALF_UP`) to avoid binary floating-point rounding drift.
-- **Idempotency Guards**: Production batch completion and GRN receiving enforce status transitions inside row locks (`with_for_update()`) to prevent double-posting.
+- **Idempotency Guards**: Production completion rejects already-completed orders, and GRN receipt requires an approved purchase order. SQLite serializes writes, but does not provide PostgreSQL-style row-level locks; concurrency limits are disclosed below.
 
 
 ## 4. Internship acceptance artifacts
