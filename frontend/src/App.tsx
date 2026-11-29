@@ -57,7 +57,7 @@ export function App() {
             <Route
               path="/audit"
               element={
-                <ProtectedRoute roles={['ADMIN']}>
+                <ProtectedRoute roles={['ADMIN', 'OWNER']}>
                   <AuditPage />
                 </ProtectedRoute>
               }
