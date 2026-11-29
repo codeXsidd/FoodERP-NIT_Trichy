@@ -160,8 +160,20 @@ export const reportsApi = {
   gstSummary: () => apiClient.get<GstSummary>('/reports/gst-summary').then((r) => r.data),
   downloadSalesCsv: () =>
     apiClient.get('/reports/sales/csv', { responseType: 'blob' }).then((r) => r.data),
+  downloadPurchasesCsv: () =>
+    apiClient.get('/reports/purchases/csv', { responseType: 'blob' }).then((r) => r.data),
+  downloadStockSummaryCsv: () =>
+    apiClient.get('/reports/stock-summary/csv', { responseType: 'blob' }).then((r) => r.data),
   downloadInventoryCsv: () =>
     apiClient.get('/reports/inventory/csv', { responseType: 'blob' }).then((r) => r.data),
+  downloadProductionVarianceCsv: () =>
+    apiClient.get('/reports/production-variance/csv', { responseType: 'blob' }).then((r) => r.data),
+  downloadCollectionsCsv: () =>
+    apiClient.get('/reports/collections/csv', { responseType: 'blob' }).then((r) => r.data),
+  downloadOutstandingCsv: () =>
+    apiClient.get('/reports/outstanding/csv', { responseType: 'blob' }).then((r) => r.data),
+  downloadAuditSummaryPdf: () =>
+    apiClient.get('/reports/audit-summary/pdf', { responseType: 'blob' }).then((r) => r.data),
 };
 
 export const auditApi = {

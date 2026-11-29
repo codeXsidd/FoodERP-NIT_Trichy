@@ -1,5 +1,6 @@
 export type UserRole =
   | 'ADMIN'
+  | 'OWNER'
   | 'SALESMAN'
   | 'STOREKEEPER'
   | 'PRODUCTION_MANAGER'
@@ -357,9 +358,11 @@ export interface ProductionCosting {
   direct_labour_cost: number;
   allocated_overhead_cost: number;
   total_production_cost: number;
-  actual_unit_cost: number;
-  standard_unit_cost: number;
+  cost_per_unit: number;
+  standard_cost_per_unit: number;
   cost_variance: number;
+  material_variance: number;
+  wastage_variance: number;
   created_at: string;
 }
 

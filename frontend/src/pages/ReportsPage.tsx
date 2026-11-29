@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Download, FileSpreadsheet } from 'lucide-react';
+import { Download, FileSpreadsheet, FileText } from 'lucide-react';
 import { reportsApi } from '../api/modules';
 import { PageHeader } from '../components/ui/PageHeader';
 import type { GstSummary } from '../types';
@@ -20,15 +20,34 @@ export const ReportsPage: React.FC = () => {
     window.URL.revokeObjectURL(url);
   };
 
+  const csvExports = [
+    { label: 'Sales & GST Register', desc: 'Invoices with CGST, SGST, IGST & dues', file: 'sales_register.csv', fn: reportsApi.downloadSalesCsv },
+    { label: 'Purchase Register', desc: 'Supplier POs, tax, and procurement status', file: 'purchase_register.csv', fn: reportsApi.downloadPurchasesCsv },
+    { label: 'Stock Summary', desc: 'Current balances and weighted-avg values', file: 'stock_summary.csv', fn: reportsApi.downloadStockSummaryCsv },
+    { label: 'Immutable Stock Ledger', desc: 'Every stock IN/OUT ledger transaction', file: 'inventory_ledger.csv', fn: reportsApi.downloadInventoryCsv },
+    { label: 'Production Variance & Cost/Packet', desc: 'Batch costs, unit cost & BOM variance', file: 'production_variance.csv', fn: reportsApi.downloadProductionVarianceCsv },
+    { label: 'Collections Register', desc: 'Customer receipts & supplier payouts', file: 'collections_register.csv', fn: reportsApi.downloadCollectionsCsv },
+    { label: 'Outstanding Balances', desc: 'Customer receivables & supplier payables', file: 'outstanding_balances.csv', fn: reportsApi.downloadOutstandingCsv },
+  ];
+
   return (
     <div>
       <PageHeader
         title="Financial & Audit Reports"
-        subtitle="GST reconciliation summary and downloadable CSV audit ledgers"
+        subtitle="GST reconciliation summary, CSV registers, and executive PDF audit export"
+        action={
+          <button
+            type="button"
+            onClick={() => reportsApi.downloadAuditSummaryPdf().then((b) => downloadBlob(b, 'fooderp_audit_summary.pdf'))}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium"
+          >
+            <FileText className="w-4 h-4" /> Export Audit PDF
+          </button>
+        }
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs">
+        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs h-fit">
           <h2 className="text-sm font-semibold text-slate-900 mb-4">GST Tax Reconciliation Summary</h2>
           {gst ? (
             <div className="space-y-2.5 text-sm">
@@ -66,43 +85,25 @@ export const ReportsPage: React.FC = () => {
           )}
         </div>
 
-        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-4">
-          <h2 className="text-sm font-semibold text-slate-900">CSV Ledger Exports</h2>
-          <p className="text-xs text-slate-500">
-            Export real-time database ledgers for statutory GST filing, inventory verification, and external audit.
-          </p>
-
-          <div className="space-y-3">
+        <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-xs space-y-3">
+          <h2 className="text-sm font-semibold text-slate-900">CSV Audit Registers</h2>
+          {csvExports.map((exp) => (
             <button
+              key={exp.file}
               type="button"
-              onClick={() => reportsApi.downloadSalesCsv().then((b) => downloadBlob(b, 'sales_report.csv'))}
-              className="w-full flex items-center justify-between p-4 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors"
+              onClick={() => exp.fn().then((b) => downloadBlob(b, exp.file))}
+              className="w-full flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors"
             >
               <div className="flex items-center gap-3 text-left">
-                <FileSpreadsheet className="w-5 h-5 text-indigo-600" />
+                <FileSpreadsheet className="w-4 h-4 text-emerald-600 shrink-0" />
                 <div>
-                  <div className="text-sm font-semibold text-slate-900">Sales & GST Invoice Register</div>
-                  <div className="text-xs text-slate-500">All invoices with CGST, SGST, IGST, and dues</div>
+                  <div className="text-sm font-semibold text-slate-900">{exp.label}</div>
+                  <div className="text-xs text-slate-500">{exp.desc}</div>
                 </div>
               </div>
-              <Download className="w-4 h-4 text-slate-500" />
+              <Download className="w-4 h-4 text-slate-500 shrink-0" />
             </button>
-
-            <button
-              type="button"
-              onClick={() => reportsApi.downloadInventoryCsv().then((b) => downloadBlob(b, 'inventory_ledger.csv'))}
-              className="w-full flex items-center justify-between p-4 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors"
-            >
-              <div className="flex items-center gap-3 text-left">
-                <FileSpreadsheet className="w-5 h-5 text-emerald-600" />
-                <div>
-                  <div className="text-sm font-semibold text-slate-900">Immutable Inventory Ledger</div>
-                  <div className="text-xs text-slate-500">Every stock IN/OUT movement with running balances</div>
-                </div>
-              </div>
-              <Download className="w-4 h-4 text-slate-500" />
-            </button>
-          </div>
+          ))}
         </div>
       </div>
     </div>

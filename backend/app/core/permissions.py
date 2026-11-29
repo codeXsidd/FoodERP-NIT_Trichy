@@ -61,6 +61,8 @@ class RoleChecker:
 
 # Role shortcuts
 require_admin = RoleChecker([UserRole.ADMIN])
+require_owner = RoleChecker([UserRole.ADMIN, UserRole.OWNER])
+require_auditor_or_owner = RoleChecker([UserRole.ADMIN, UserRole.ACCOUNTANT, UserRole.OWNER])
 require_salesman = RoleChecker([UserRole.ADMIN, UserRole.SALESMAN])
 require_storekeeper = RoleChecker([UserRole.ADMIN, UserRole.STOREKEEPER])
 require_production = RoleChecker([UserRole.ADMIN, UserRole.PRODUCTION_MANAGER])

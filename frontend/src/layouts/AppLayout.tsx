@@ -78,7 +78,7 @@ const NAV_GROUPS: NavGroup[] = [
     title: 'Governance & Audit',
     items: [
       { to: '/reports', label: 'Reports & CSV', icon: <BarChart3 className="w-4 h-4" /> },
-      { to: '/audit', label: 'Audit Trail', icon: <ShieldCheck className="w-4 h-4" />, roles: ['ADMIN'] },
+      { to: '/audit', label: 'Audit Trail', icon: <ShieldCheck className="w-4 h-4" />, roles: ['ADMIN', 'ACCOUNTANT', 'OWNER'] },
       { to: '/users', label: 'User Accounts', icon: <UserCog className="w-4 h-4" />, roles: ['ADMIN'] },
     ],
   },

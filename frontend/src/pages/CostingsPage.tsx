@@ -21,8 +21,8 @@ export const CostingsPage: React.FC = () => {
     { key: 'units_produced', header: 'Units', align: 'right' },
     { key: 'raw_material_cost', header: 'RM Cost (₹)', align: 'right', render: (r) => r.raw_material_cost.toFixed(2) },
     { key: 'total_production_cost', header: 'Total Cost (₹)', align: 'right', render: (r) => r.total_production_cost.toFixed(2) },
-    { key: 'actual_unit_cost', header: 'Actual/Unit (₹)', align: 'right', render: (r) => r.actual_unit_cost.toFixed(2) },
-    { key: 'standard_unit_cost', header: 'Std/Unit (₹)', align: 'right', render: (r) => r.standard_unit_cost.toFixed(2) },
+    { key: 'cost_per_unit', header: 'Actual/Unit (₹)', align: 'right', render: (r) => r.cost_per_unit.toFixed(2) },
+    { key: 'standard_cost_per_unit', header: 'Std/Unit (₹)', align: 'right', render: (r) => r.standard_cost_per_unit.toFixed(2) },
     {
       key: 'cost_variance',
       header: 'Variance (₹)',

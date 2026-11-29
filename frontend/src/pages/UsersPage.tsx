@@ -71,6 +71,7 @@ export const UsersPage: React.FC = () => {
               <label className="block text-xs font-medium text-slate-700 mb-1">Role *</label>
               <select value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value as UserRole })} className="w-full px-3 py-1.5 text-sm border rounded-lg">
                 <option value="ADMIN">ADMIN</option>
+                <option value="OWNER">OWNER</option>
                 <option value="SALESMAN">SALESMAN</option>
                 <option value="STOREKEEPER">STOREKEEPER</option>
                 <option value="PRODUCTION_MANAGER">PRODUCTION_MANAGER</option>
