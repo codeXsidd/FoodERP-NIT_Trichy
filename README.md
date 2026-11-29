@@ -76,7 +76,8 @@ Open `http://localhost:5173` in your browser. Vite proxies `/api/*` requests to 
 | Salesman | `salesman` | `sales123` | Customers, sales orders |
 | Storekeeper | `storekeeper` | `store123` | Inventory, purchases, GRN, dispatches |
 | Production Manager | `production` | `prod123` | BOMs, production orders, batch completion |
-| Accountant | `accountant` | `acc123` | GST invoices, payments, expenses, reports |\n| Owner (read-only) | `owner` | `owner123` | Dashboard, reports, audit trail (read-only) |
+| Accountant | `accountant` | `acc123` | GST invoices, payments, expenses, reports |
+| Owner (read-only) | `owner` | `owner123` | Dashboard, reports, audit trail (read-only) |
 
 ---
 
@@ -93,7 +94,15 @@ npm run build
 
 ---
 
-## Internship Submission Documents\n\n- [Two-page design note](docs/DESIGN_NOTE.md)\n- [Eight-minute demo video script](docs/DEMO_VIDEO_SCRIPT.md)\n- [System architecture](docs/ARCHITECTURE.md)\n\n**Demo credentials are for local evaluation only.** Change all seeded passwords and the JWT secret before using the application with any non-demo data or exposing it beyond your local machine.\n\n## Database Backup
+## Internship Submission Documents
+
+- [Two-page design note](docs/DESIGN_NOTE.md)
+- [Eight-minute demo video script](docs/DEMO_VIDEO_SCRIPT.md)
+- [System architecture](docs/ARCHITECTURE.md)
+
+**Demo credentials are for local evaluation only.** Change all seeded passwords and the JWT secret before using the application with any non-demo data or exposing it beyond your local machine.
+
+## Database Backup
 
 Create a safe online SQLite backup to `backend/data/backups/`:
 ```powershell
