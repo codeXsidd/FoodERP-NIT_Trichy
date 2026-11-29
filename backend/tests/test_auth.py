@@ -60,3 +60,15 @@ def test_owner_cannot_perform_storekeeper_write(client, auth_headers):
         },
     )
     assert response.status_code == 403
+
+
+def test_owner_can_read_dashboard_and_reports(client, auth_headers):
+    headers = auth_headers("owner", "OWNER")
+    assert client.get("/api/v1/dashboard/metrics", headers=headers).status_code == 200
+    assert client.get("/api/v1/reports/gst-summary", headers=headers).status_code == 200
+
+
+def test_owner_cannot_read_operational_module_data(client, auth_headers):
+    headers = auth_headers("owner", "OWNER")
+    assert client.get("/api/v1/customers", headers=headers).status_code == 403
+    assert client.get("/api/v1/inventory/ledger", headers=headers).status_code == 403
