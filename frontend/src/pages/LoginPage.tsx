@@ -19,6 +19,7 @@ const DEMO_USERS = [
   { label: 'Storekeeper', username: 'storekeeper', password: 'store123' },
   { label: 'Production', username: 'production', password: 'prod123' },
   { label: 'Accountant', username: 'accountant', password: 'acc123' },
+  { label: 'Owner (Read Only)', username: 'owner', password: 'owner123' },
 ];
 
 export const LoginPage: React.FC = () => {
