@@ -21,6 +21,7 @@ import type {
   PurchaseOrder,
   RawMaterial,
   SalesOrder,
+  SalesOrderStockCheck,
   StockValuationSummary,
   Supplier,
   TokenResponse,
@@ -130,6 +131,8 @@ export const salesApi = {
     apiClient.post<SalesOrder>(`/sales/${id}/submit`).then((r) => r.data),
   approve: (id: number) =>
     apiClient.post<SalesOrder>(`/sales/${id}/approve`).then((r) => r.data),
+  stockCheck: (id: number) =>
+    apiClient.get<SalesOrderStockCheck>(`/sales/${id}/stock-check`).then((r) => r.data),
 };
 
 export const invoiceApi = {
