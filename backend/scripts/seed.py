@@ -35,7 +35,21 @@ def seed_database() -> None:
 
     try:
         if db.query(User).first():
-            print("Database already contains users. Skipping seed to preserve idempotency.")
+            # Existing databases created by v2.0 may not have the Owner account.
+            # Add it once without reseeding or overwriting existing business data.
+            owner = db.query(User).filter(User.username == "owner").first()
+            if owner is None:
+                db.add(User(
+                    username="owner",
+                    email="owner@fooderp.local",
+                    full_name="Factory Owner",
+                    hashed_password=hash_password("owner123"),
+                    role=UserRole.OWNER,
+                    is_active=True,
+                ))
+                db.commit()
+                print("Added missing Owner demo account: owner / owner123")
+            print("Database already contains users. Existing business data was preserved.")
             return
 
         print("Seeding FoodERP database...")
@@ -47,6 +61,7 @@ def seed_database() -> None:
             ("storekeeper", "store@fooderp.local", "Murugan Vel", "store123", UserRole.STOREKEEPER),
             ("production", "prod@fooderp.local", "Senthil Kumar", "prod123", UserRole.PRODUCTION_MANAGER),
             ("accountant", "accounts@fooderp.local", "Meenakshi Sundaram", "acc123", UserRole.ACCOUNTANT),
+            ("owner", "owner@fooderp.local", "Factory Owner", "owner123", UserRole.OWNER),
         ]
         user_map = {}
         for username, email, full_name, pwd, role in users_data:
@@ -347,6 +362,7 @@ def seed_database() -> None:
         print("  storekeeper / store123 (STOREKEEPER)")
         print("  production / prod123 (PRODUCTION_MANAGER)")
         print("  accountant / acc123 (ACCOUNTANT)")
+        print("  owner / owner123 (OWNER - read-only overview, reports and audit)")
 
     except Exception as exc:
         db.rollback()
