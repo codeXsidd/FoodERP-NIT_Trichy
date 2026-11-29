@@ -3,32 +3,28 @@
 **Order-to-Audit System for a Small Food Manufacturer**  
 Internship project foundation for the Centre for Digital Infrastructure, NIT Tiruchirappalli.
 
-## Download the project
-
-Download **FoodERP-NIT_Trichy_Phase1.zip** from this repository and extract it. The archive contains the complete Phase 1 source tree.
-
 ## Current delivery scope
 
-This is the **Phase 1 foundation**, not the complete business ERP. It includes:
+This repository contains the Phase 1 foundation:
 - React + TypeScript + Vite frontend
 - FastAPI backend
 - SQLAlchemy 2.x with local SQLite
-- Live backend and SQLite health endpoints
-- Pytest coverage for the health and SQLite connection layer
-- Windows PowerShell setup and architecture documentation
+- Backend and database health endpoints
+- Pytest coverage for health and SQLite connectivity
+- Setup and architecture documentation
 
-Sales, purchasing, BOM, production, stock ledger, GST billing, dispatch, payments, costing, and audit reports are planned for later phases and are not claimed as completed.
+This is **not yet the complete business ERP**. Sales, purchasing, BOM, production, stock ledger, GST billing, dispatch, payments, costing, and audit reports are subsequent phases and are not claimed as completed.
 
 ## Stack
 
 - Frontend: React 18, TypeScript, Vite, Tailwind CSS, Axios, Lucide React
 - Backend: Python 3.12+, FastAPI, SQLAlchemy 2.x, Pydantic Settings
-- Database: local SQLite via Python's built-in sqlite3 driver
+- Database: local SQLite using Python's built-in sqlite3 driver
 - Tests: Pytest and FastAPI TestClient
 
 ## Quick start (Windows PowerShell)
 
-From the extracted project root, create and activate a virtual environment, install backend dependencies, and start FastAPI:
+From the repository root:
 
     py -3.12 -m venv .venv
     .\.venv\Scripts\Activate.ps1
@@ -46,20 +42,20 @@ Open http://localhost:5173.
 
 ## Verification
 
-From the project root:
+From the repository root:
 
     python -m pytest backend\tests -v
 
-Then, inside frontend:
+From the frontend directory:
 
     npm run build
 
-The backend health routes are:
+Health endpoints:
 - GET /api/v1/health
-- GET /api/v1/health/db — performs an actual SELECT 1 against the local SQLite file.
+- GET /api/v1/health/db — executes SELECT 1 against the local SQLite file.
 
 ## Database
 
-The default database file is backend/data/fooderp.db, created when FastAPI starts. It is ignored by Git. No Supabase account or hosted database is required.
+The default database file is backend/data/fooderp.db. It is created when FastAPI starts and is ignored by Git. No Supabase account or hosted database is required.
 
-See docs/ARCHITECTURE.md and docs/PHASE1_SETUP.md in the archive for details.
+See docs/ARCHITECTURE.md and docs/PHASE1_SETUP.md for implementation details.
