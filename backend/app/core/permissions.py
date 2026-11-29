@@ -61,6 +61,9 @@ class RoleChecker:
 
 # Role shortcuts
 require_admin = RoleChecker([UserRole.ADMIN])
+# Owner is intentionally limited to read-only audit access; write shortcuts below
+# do not include OWNER.
+require_audit_reader = RoleChecker([UserRole.ADMIN, UserRole.OWNER])
 require_salesman = RoleChecker([UserRole.ADMIN, UserRole.SALESMAN])
 require_storekeeper = RoleChecker([UserRole.ADMIN, UserRole.STOREKEEPER])
 require_production = RoleChecker([UserRole.ADMIN, UserRole.PRODUCTION_MANAGER])
