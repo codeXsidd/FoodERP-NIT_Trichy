@@ -128,6 +128,42 @@ def submit_sales_order(
     return order
 
 
+@router.get("/{order_id}/stock-check")
+def check_sales_order_stock(
+    order_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Show finished-goods availability before an admin approves an order."""
+    order = db.query(SalesOrder).filter(SalesOrder.id == order_id).first()
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+    if current_user.role == UserRole.SALESMAN and order.salesman_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Salesmen can only check their own orders")
+
+    items = []
+    for order_item in order.items:
+        product = db.query(Product).filter(Product.id == order_item.product_id).first()
+        if product is None:
+            raise HTTPException(status_code=404, detail=f"Product ID {order_item.product_id} not found")
+        remaining_required = max(order_item.quantity - order_item.dispatched_quantity, 0.0)
+        available = product.current_stock
+        items.append({
+            "product_id": product.id,
+            "product_name": product.name,
+            "requested_quantity": remaining_required,
+            "available_quantity": available,
+            "shortage_quantity": round(max(remaining_required - available, 0.0), 3),
+            "sufficient": available >= remaining_required,
+            "unit": product.unit,
+        })
+    return {
+        "order_id": order.id,
+        "sufficient": all(item["sufficient"] for item in items),
+        "items": items,
+    }
+
+
 @router.post("/{order_id}/approve", response_model=SalesOrderResponse)
 def approve_sales_order(
     order_id: int,
@@ -139,33 +175,6 @@ def approve_sales_order(
         raise HTTPException(status_code=404, detail="Order not found")
     if order.status not in ["DRAFT", "PENDING_APPROVAL", "SUBMITTED"]:
         raise HTTPException(status_code=400, detail=f"Cannot approve order with status '{order.status}'")
-
-    # The factory must see stock availability before approval. Return structured
-    # shortage details instead of approving an order that cannot currently be met.
-    shortages = []
-    for order_item in order.items:
-        product = db.query(Product).filter(Product.id == order_item.product_id).first()
-        if product is None:
-            raise HTTPException(status_code=404, detail=f"Product ID {order_item.product_id} not found")
-        remaining_required = max(order_item.quantity - order_item.dispatched_quantity, 0.0)
-        available = product.current_stock
-        if remaining_required > available:
-            shortages.append({
-                "product_id": product.id,
-                "product_name": product.name,
-                "requested_quantity": remaining_required,
-                "available_quantity": available,
-                "shortage_quantity": round(remaining_required - available, 3),
-                "unit": product.unit,
-            })
-    if shortages:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail={
-                "message": "Insufficient finished-goods stock. Adjust the order or complete additional production before approval.",
-                "shortages": shortages,
-            },
-        )
 
     order.status = "APPROVED"
     order.approved_by = current_user.username
