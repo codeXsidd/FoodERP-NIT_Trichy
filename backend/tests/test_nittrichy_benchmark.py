@@ -360,9 +360,10 @@ def test_nittrichy_murukku_200g_benchmark(client, db_session, auth_headers):
 
     submitted_b = client.post(f"/api/v1/sales/{distributor_order_id}/submit", headers=salesman)
     assert submitted_b.status_code == 200, submitted_b.text
-    shortage_response = client.post(f"/api/v1/sales/{distributor_order_id}/approve", headers=admin)
-    assert shortage_response.status_code == 409, shortage_response.text
-    shortage = shortage_response.json()["detail"]["shortages"][0]
+    stock_check = client.get(f"/api/v1/sales/{distributor_order_id}/stock-check", headers=admin)
+    assert stock_check.status_code == 200, stock_check.text
+    assert stock_check.json()["sufficient"] is False
+    shortage = stock_check.json()["items"][0]
     assert shortage["requested_quantity"] == pytest.approx(120.0)
     assert shortage["available_quantity"] == pytest.approx(88.0)
     assert shortage["shortage_quantity"] == pytest.approx(32.0)
