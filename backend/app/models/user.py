@@ -13,7 +13,6 @@ class UserRole(str, enum.Enum):
     STOREKEEPER = "STOREKEEPER"
     PRODUCTION_MANAGER = "PRODUCTION_MANAGER"
     ACCOUNTANT = "ACCOUNTANT"
-    OWNER = "OWNER"
 
 
 class User(Base):

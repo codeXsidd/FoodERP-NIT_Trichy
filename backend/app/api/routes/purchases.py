@@ -172,19 +172,6 @@ def create_goods_receipt(
         # Record accepted stock movement into inventory ledger
         if item_data.accepted_qty > 0:
             target_id = po_item.raw_material_id if po_item.item_type == "raw_material" else po_item.packaging_material_id
-
-            # Update weighted-average valuation BEFORE stock quantity is incremented
-            if po_item.item_type == "raw_material" and target_id:
-                rm = db.query(RawMaterial).filter(RawMaterial.id == target_id).with_for_update().first()
-                if rm and (rm.current_stock + item_data.accepted_qty) > 0:
-                    total_val = (rm.current_stock * rm.average_cost) + (item_data.accepted_qty * po_item.unit_price)
-                    rm.average_cost = round(total_val / (rm.current_stock + item_data.accepted_qty), 4)
-            elif po_item.item_type == "packaging" and target_id:
-                pm = db.query(PackagingMaterial).filter(PackagingMaterial.id == target_id).with_for_update().first()
-                if pm and (pm.current_stock + item_data.accepted_qty) > 0:
-                    total_val = (pm.current_stock * pm.purchase_cost) + (item_data.accepted_qty * po_item.unit_price)
-                    pm.purchase_cost = round(total_val / (pm.current_stock + item_data.accepted_qty), 4)
-
             record_stock_movement(
                 db=db,
                 item_type=po_item.item_type,
