@@ -46,6 +46,13 @@ def record_stock_movement(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=f"Insufficient raw material stock for '{rm.name}'. Current: {current_balance}, Requested: {quantity_out}",
             )
+        # Revalue receipts using the moving weighted-average method. Opening
+        # balances retain the configured opening rate; only GRN purchase receipts
+        # change the weighted average cost.
+        if transaction_type == "PURCHASE_RECEIPT" and quantity_in > 0:
+            prior_value = current_balance * rm.average_cost
+            received_value = quantity_in * unit_cost
+            rm.average_cost = round((prior_value + received_value) / new_balance, 4) if new_balance > 0 else rm.average_cost
         rm.current_stock = new_balance
 
     elif item_type == "packaging":

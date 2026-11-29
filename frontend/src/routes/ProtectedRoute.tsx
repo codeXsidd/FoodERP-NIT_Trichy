@@ -1,5 +1,5 @@
 import React from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import type { UserRole } from '../types';
 
@@ -10,6 +10,7 @@ interface ProtectedRouteProps {
 
 export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, roles }) => {
   const { isAuthenticated, user, loading } = useAuth();
+  const location = useLocation();
 
   if (loading) {
     return (
@@ -21,6 +22,18 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, roles 
 
   if (!isAuthenticated || !user) {
     return <Navigate to="/login" replace />;
+  }
+
+  const ownerReadOnlyPaths = ['/', '/reports', '/audit'];
+  if (user.role === 'OWNER' && !ownerReadOnlyPaths.includes(location.pathname)) {
+    return (
+      <div className="p-8 text-center">
+        <h2 className="text-lg font-semibold text-rose-700">Read-only access</h2>
+        <p className="text-sm text-slate-600 mt-1">
+          Owner accounts can view the dashboard, reports and audit trail only.
+        </p>
+      </div>
+    );
   }
 
   if (roles && user.role !== 'ADMIN' && !roles.includes(user.role)) {

@@ -126,9 +126,10 @@ export const AppLayout: React.FC = () => {
 
         <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
           {NAV_GROUPS.map((group) => {
-            const visibleItems = group.items.filter(
-              (item) => !item.roles || (user && (user.role === 'ADMIN' || item.roles.includes(user.role)))
-            );
+            const visibleItems = group.items.filter((item) => {
+              if (user?.role === 'OWNER' && !['/', '/reports', '/audit'].includes(item.to)) return false;
+              return !item.roles || (user && (user.role === 'ADMIN' || item.roles.includes(user.role)));
+            });
             if (visibleItems.length === 0) return null;
 
             return (

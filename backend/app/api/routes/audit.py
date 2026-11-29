@@ -3,7 +3,7 @@
 from typing import List, Optional
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
-from app.core.permissions import require_auditor_or_owner
+from app.core.permissions import require_audit_reader
 from app.db.session import get_db
 from app.models.audit import AuditLog
 from app.models.user import User
@@ -19,9 +19,9 @@ def list_audit_logs(
     username: Optional[str] = Query(None),
     limit: int = Query(100, ge=1, le=500),
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_auditor_or_owner),
+    current_user: User = Depends(require_audit_reader),
 ):
-    """Retrieve immutable audit compliance logs (Admin, Accountant/Auditor, Owner)."""
+    """Retrieve immutable audit compliance logs (Admin, Accountant/Auditor, and read-only Owner)."""
     query = db.query(AuditLog)
     if module:
         query = query.filter(AuditLog.module == module)

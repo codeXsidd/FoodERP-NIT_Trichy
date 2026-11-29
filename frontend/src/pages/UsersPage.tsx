@@ -76,6 +76,7 @@ export const UsersPage: React.FC = () => {
                 <option value="STOREKEEPER">STOREKEEPER</option>
                 <option value="PRODUCTION_MANAGER">PRODUCTION_MANAGER</option>
                 <option value="ACCOUNTANT">ACCOUNTANT</option>
+                <option value="OWNER">OWNER (READ ONLY)</option>
               </select>
             </div>
           </div>

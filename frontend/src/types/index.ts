@@ -4,7 +4,8 @@ export type UserRole =
   | 'SALESMAN'
   | 'STOREKEEPER'
   | 'PRODUCTION_MANAGER'
-  | 'ACCOUNTANT';
+  | 'ACCOUNTANT'
+  | 'OWNER';
 
 export interface User {
   id: number;
@@ -247,6 +248,22 @@ export interface SalesOrderItem {
   tax_rate: number;
   tax_amount: number;
   total_amount: number;
+}
+
+export interface SalesOrderStockCheckItem {
+  product_id: number;
+  product_name: string;
+  requested_quantity: number;
+  available_quantity: number;
+  shortage_quantity: number;
+  sufficient: boolean;
+  unit: string;
+}
+
+export interface SalesOrderStockCheck {
+  order_id: number;
+  sufficient: boolean;
+  items: SalesOrderStockCheckItem[];
 }
 
 export interface SalesOrder {

@@ -128,6 +128,42 @@ def submit_sales_order(
     return order
 
 
+@router.get("/{order_id}/stock-check")
+def check_sales_order_stock(
+    order_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Show finished-goods availability before an admin approves an order."""
+    order = db.query(SalesOrder).filter(SalesOrder.id == order_id).first()
+    if not order:
+        raise HTTPException(status_code=404, detail="Order not found")
+    if current_user.role == UserRole.SALESMAN and order.salesman_id != current_user.id:
+        raise HTTPException(status_code=403, detail="Salesmen can only check their own orders")
+
+    items = []
+    for order_item in order.items:
+        product = db.query(Product).filter(Product.id == order_item.product_id).first()
+        if product is None:
+            raise HTTPException(status_code=404, detail=f"Product ID {order_item.product_id} not found")
+        remaining_required = max(order_item.quantity - order_item.dispatched_quantity, 0.0)
+        available = product.current_stock
+        items.append({
+            "product_id": product.id,
+            "product_name": product.name,
+            "requested_quantity": remaining_required,
+            "available_quantity": available,
+            "shortage_quantity": round(max(remaining_required - available, 0.0), 3),
+            "sufficient": available >= remaining_required,
+            "unit": product.unit,
+        })
+    return {
+        "order_id": order.id,
+        "sufficient": all(item["sufficient"] for item in items),
+        "items": items,
+    }
+
+
 @router.post("/{order_id}/approve", response_model=SalesOrderResponse)
 def approve_sales_order(
     order_id: int,

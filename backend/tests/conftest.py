@@ -33,13 +33,14 @@ def db_session():
     TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
     session = TestingSessionLocal()
 
-    # Seed the 5 standard roles
+    # Seed the five operational roles plus the read-only Owner role
     users = [
         User(username="admin", email="admin@test.local", full_name="Admin User", hashed_password=hash_password("admin123"), role=UserRole.ADMIN, is_active=True),
         User(username="salesman", email="sales@test.local", full_name="Sales User", hashed_password=hash_password("sales123"), role=UserRole.SALESMAN, is_active=True),
         User(username="storekeeper", email="store@test.local", full_name="Store User", hashed_password=hash_password("store123"), role=UserRole.STOREKEEPER, is_active=True),
         User(username="production", email="prod@test.local", full_name="Prod User", hashed_password=hash_password("prod123"), role=UserRole.PRODUCTION_MANAGER, is_active=True),
         User(username="accountant", email="acc@test.local", full_name="Acc User", hashed_password=hash_password("acc123"), role=UserRole.ACCOUNTANT, is_active=True),
+        User(username="owner", email="owner@test.local", full_name="Owner User", hashed_password=hash_password("owner123"), role=UserRole.OWNER, is_active=True),
     ]
     session.add_all(users)
     session.commit()

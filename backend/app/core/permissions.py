@@ -1,7 +1,7 @@
 """Role-based authorization and current user dependencies."""
 
 from typing import List
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 from app.core.security import decode_access_token
@@ -12,6 +12,7 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
 
 
 def get_current_user(
+    request: Request,
     token: str = Depends(oauth2_scheme),
     db: Session = Depends(get_db),
 ) -> User:
@@ -39,6 +40,30 @@ def get_current_user(
             detail="Inactive user account",
         )
 
+    # Owner is a read-only oversight role. Enforce this server-side so direct
+    # API calls cannot bypass the restricted frontend navigation.
+    if user.role == UserRole.OWNER:
+        owner_allowed_paths = {
+            "/api/v1/auth/me",
+            "/api/v1/dashboard/metrics",
+            "/api/v1/dashboard/charts",
+            "/api/v1/reports/gst-summary",
+            "/api/v1/reports/sales/csv",
+            "/api/v1/reports/purchases/csv",
+            "/api/v1/reports/stock-summary/csv",
+            "/api/v1/reports/inventory/csv",
+            "/api/v1/reports/production-variance/csv",
+            "/api/v1/reports/collections/csv",
+            "/api/v1/reports/outstanding/csv",
+            "/api/v1/reports/audit-summary/pdf",
+            "/api/v1/audit",
+        }
+        if request.url.path not in owner_allowed_paths:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Owner access is read-only and limited to dashboard, reports and audit.",
+            )
+
     return user
 
 
@@ -62,7 +87,8 @@ class RoleChecker:
 # Role shortcuts
 require_admin = RoleChecker([UserRole.ADMIN])
 require_owner = RoleChecker([UserRole.ADMIN, UserRole.OWNER])
-require_auditor_or_owner = RoleChecker([UserRole.ADMIN, UserRole.ACCOUNTANT, UserRole.OWNER])
+require_audit_reader = RoleChecker([UserRole.ADMIN, UserRole.ACCOUNTANT, UserRole.OWNER])
+require_auditor_or_owner = require_audit_reader
 require_salesman = RoleChecker([UserRole.ADMIN, UserRole.SALESMAN])
 require_storekeeper = RoleChecker([UserRole.ADMIN, UserRole.STOREKEEPER])
 require_production = RoleChecker([UserRole.ADMIN, UserRole.PRODUCTION_MANAGER])

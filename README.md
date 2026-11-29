@@ -12,7 +12,7 @@ FoodERP uses a **modular monolithic architecture** with strict separation betwee
 - **Frontend:** React 18, TypeScript, Vite, Tailwind CSS, React Router v6, Axios, React Hook Form + Zod, Recharts
 - **Backend:** Python, FastAPI, Pydantic v2, SQLAlchemy 2.x, Alembic, PyJWT, bcrypt
 - **Database:** Local SQLite (`backend/data/fooderp.db`) with `PRAGMA foreign_keys=ON` and `PRAGMA busy_timeout=5000`
-- **Testing:** Pytest + HTTPX (21 automated backend integration tests)
+- **Testing:** Pytest + HTTPX (backend integration suite plus the NIT Trichy Murukku 200 g acceptance scenario)
 
 ---
 
@@ -77,13 +77,14 @@ Open `http://localhost:5173` in your browser. Vite proxies `/api/*` requests to 
 | Storekeeper | `storekeeper` | `store123` | Inventory, purchases, GRN, dispatches |
 | Production Manager | `production` | `prod123` | BOMs, production orders, batch completion |
 | Accountant | `accountant` | `acc123` | GST invoices, payments, expenses, reports |
+| Owner (read-only) | `owner` | `owner123` | Dashboard, reports, audit trail (read-only) |
 
 ---
 
 ## Testing & Verification
 
 ```powershell
-# Run all 21 backend integration tests (isolated in-memory SQLite)
+# Run all backend tests (isolated in-memory SQLite)
 .\.venv\Scripts\python.exe -m pytest backend/tests -v
 
 # Build frontend for production (TypeScript check + Vite bundle)
@@ -92,6 +93,14 @@ npm run build
 ```
 
 ---
+
+## Internship Submission Documents
+
+- [Two-page design note](docs/DESIGN_NOTE.md)
+- [Eight-minute demo video script](docs/DEMO_VIDEO_SCRIPT.md)
+- [System architecture](docs/ARCHITECTURE.md)
+
+**Demo credentials are for local evaluation only.** Change all seeded passwords and the JWT secret before using the application with any non-demo data or exposing it beyond your local machine.
 
 ## Database Backup
 
