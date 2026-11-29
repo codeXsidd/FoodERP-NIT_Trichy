@@ -1,0 +1,101 @@
+# FoodERP-NITTrichy
+
+**Order-to-Audit Management System for a Small-Scale South Indian Packaged Food Manufacturer**  
+Developed for the Centre for Digital Infrastructure, NIT Tiruchirappalli.
+
+---
+
+## Architecture & Technology Stack
+
+FoodERP uses a **modular monolithic architecture** with strict separation between the React frontend, FastAPI business logic, and local SQLite persistence:
+
+- **Frontend:** React 18, TypeScript, Vite, Tailwind CSS, React Router v6, Axios, React Hook Form + Zod, Recharts
+- **Backend:** Python, FastAPI, Pydantic v2, SQLAlchemy 2.x, Alembic, PyJWT, bcrypt
+- **Database:** Local SQLite (`backend/data/fooderp.db`) with `PRAGMA foreign_keys=ON` and `PRAGMA busy_timeout=5000`
+- **Testing:** Pytest + HTTPX (21 automated backend integration tests)
+
+---
+
+## Core Business Workflows
+
+### 1. Sales-to-Audit Workflow
+1. **Salesman Order** (`DRAFT` -> `PENDING_APPROVAL`)
+2. **Admin Approval** (`APPROVED`)
+3. **GST Tax Invoice** (`Decimal`-accurate CGST+SGST for Tamil Nadu intra-state; IGST for inter-state)
+4. **Dispatch** (atomic finished goods stock reduction in `InventoryLedger`)
+5. **Payment Collection** (allocated to invoices, updating customer outstanding balance)
+6. **Reports & Audit Trail** (CSV exports, GST reconciliation, append-only `AuditLog`)
+
+### 2. Production-to-Audit Workflow
+1. **Raw Material Purchase Order** -> **Admin Approval** -> **Goods Receipt Note (GRN)** (stock IN)
+2. **Versioned Bill of Materials (BOM)** (raw materials + packaging + standard wastage %)
+3. **Production Order** (`PLANNED` -> `IN_PROGRESS` -> `COMPLETED`)
+4. **Completion & Variance Costing** (deducts raw materials & packaging, adds finished goods, records `ProductionCosting` variance vs BOM standard cost)
+
+---
+
+## Quick Start (Windows PowerShell)
+
+All commands assume you are in the project root (`FoodERP-NITTrichy`).
+
+### 1. Backend Setup & Database Migration
+```powershell
+# Activate root virtual environment
+.\.venv\Scripts\Activate.ps1
+
+# Copy environment template if not already created
+Copy-Item backend\.env.example backend\.env -ErrorAction SilentlyContinue
+
+# Apply Alembic migrations
+cd backend
+..\.venv\Scripts\python.exe -m alembic upgrade head
+cd ..
+
+# Seed initial demo data (idempotent)
+.\.venv\Scripts\python.exe backend\scripts\seed.py
+
+# Start FastAPI backend server
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --reload --port 8000
+```
+
+### 2. Frontend Setup
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+Open `http://localhost:5173` in your browser. Vite proxies `/api/*` requests to `http://127.0.0.1:8000`.
+
+---
+
+## Demo Accounts (Seeded)
+
+| Role | Username | Password | Access Scope |
+|------|----------|----------|--------------|
+| Administrator | `admin` | `admin123` | Full access, approvals, user management, audit trail |
+| Salesman | `salesman` | `sales123` | Customers, sales orders |
+| Storekeeper | `storekeeper` | `store123` | Inventory, purchases, GRN, dispatches |
+| Production Manager | `production` | `prod123` | BOMs, production orders, batch completion |
+| Accountant | `accountant` | `acc123` | GST invoices, payments, expenses, reports |
+
+---
+
+## Testing & Verification
+
+```powershell
+# Run all 21 backend integration tests (isolated in-memory SQLite)
+.\.venv\Scripts\python.exe -m pytest backend/tests -v
+
+# Build frontend for production (TypeScript check + Vite bundle)
+cd frontend
+npm run build
+```
+
+---
+
+## Database Backup
+
+Create a safe online SQLite backup to `backend/data/backups/`:
+```powershell
+.\.venv\Scripts\python.exe backend\scripts\backup.py
+```

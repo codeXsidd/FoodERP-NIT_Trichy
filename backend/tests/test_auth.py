@@ -1,0 +1,35 @@
+"""Authentication and RBAC tests."""
+
+
+def test_login_success(client):
+    resp = client.post("/api/v1/auth/login", json={"username": "admin", "password": "admin123"})
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["token_type"] == "bearer"
+    assert data["username"] == "admin"
+    assert data["role"] == "ADMIN"
+    assert "access_token" in data
+
+
+def test_login_invalid_password(client):
+    resp = client.post("/api/v1/auth/login", json={"username": "admin", "password": "wrong"})
+    assert resp.status_code == 401
+
+
+def test_me_requires_auth(client):
+    resp = client.get("/api/v1/auth/me")
+    assert resp.status_code == 401
+
+
+def test_me_with_valid_token(client, auth_headers):
+    headers = auth_headers("salesman", "SALESMAN")
+    resp = client.get("/api/v1/auth/me", headers=headers)
+    assert resp.status_code == 200
+    assert resp.json()["username"] == "salesman"
+    assert resp.json()["role"] == "SALESMAN"
+
+
+def test_admin_only_user_list_blocks_salesman(client, auth_headers):
+    headers = auth_headers("salesman", "SALESMAN")
+    resp = client.get("/api/v1/auth/users", headers=headers)
+    assert resp.status_code == 403
