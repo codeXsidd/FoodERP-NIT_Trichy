@@ -7,17 +7,17 @@ from app.core.security import hash_password
 
 def test_murukku_200g_benchmark_end_to_end(client, db_session, auth_headers):
     """Execute the full Murukku 200g benchmark across Purchase, Production, Sales, GST, Dispatch, Payment, and Reports."""
-    # Add Owner user to verify Owner role access as well
-    owner_user = User(
-        username="owner",
-        email="owner@test.local",
-        full_name="Managing Owner",
-        hashed_password=hash_password("owner123"),
-        role=UserRole.OWNER,
-        is_active=True,
-    )
-    db_session.add(owner_user)
-    db_session.commit()
+    if not db_session.query(User).filter(User.username == "owner").first():
+        owner_user = User(
+            username="owner",
+            email="owner@test.local",
+            full_name="Managing Owner",
+            hashed_password=hash_password("owner123"),
+            role=UserRole.OWNER,
+            is_active=True,
+        )
+        db_session.add(owner_user)
+        db_session.commit()
 
     admin_hdr = auth_headers("admin", "ADMIN")
     owner_hdr = auth_headers("owner", "OWNER")
