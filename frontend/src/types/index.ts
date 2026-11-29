@@ -3,7 +3,8 @@ export type UserRole =
   | 'SALESMAN'
   | 'STOREKEEPER'
   | 'PRODUCTION_MANAGER'
-  | 'ACCOUNTANT';
+  | 'ACCOUNTANT'
+  | 'OWNER';
 
 export interface User {
   id: number;
