@@ -2,7 +2,7 @@
 
 from pathlib import Path
 from typing import List, Union
-from pydantic import field_validator
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Explicitly resolve path to backend/.env and backend/data directory
@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     APP_NAME: str = "FoodERP"
     APP_ENV: str = "development"
     DATABASE_URL: str = DEFAULT_DATABASE_URL
-    SECRET_KEY: str = "fooderp-super-secret-key-nit-tiruchirappalli-enterprise-2026-prod-grade-key-32bytes"
+    SECRET_KEY: str = "local-development-only-change-me-32-bytes"
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 1440  # 24 hours
     CORS_ORIGINS: Union[List[str], str] = [
@@ -32,6 +32,14 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         extra="ignore",
     )
+
+    @model_validator(mode="after")
+    def validate_production_secret(self):
+        """Refuse the known development key in production deployments."""
+        if self.APP_ENV.lower() == "production":
+            if self.SECRET_KEY == "local-development-only-change-me-32-bytes" or len(self.SECRET_KEY) < 32:
+                raise ValueError("Production APP_ENV requires a unique SECRET_KEY of at least 32 characters.")
+        return self
 
     @field_validator("DATABASE_URL", mode="before")
     @classmethod
