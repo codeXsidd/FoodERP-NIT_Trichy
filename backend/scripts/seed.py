@@ -54,10 +54,9 @@ def seed_database() -> None:
 
         print("Seeding FoodERP database...")
 
-        # 1. Users (5 roles)
+        # 1. Users (6 roles)
         users_data = [
             ("admin", "admin@fooderp.local", "System Administrator", "admin123", UserRole.ADMIN),
-            ("owner", "owner@fooderp.local", "Managing Owner", "owner123", UserRole.OWNER),
             ("salesman", "sales@fooderp.local", "Karthik Rajan", "sales123", UserRole.SALESMAN),
             ("storekeeper", "store@fooderp.local", "Murugan Vel", "store123", UserRole.STOREKEEPER),
             ("production", "prod@fooderp.local", "Senthil Kumar", "prod123", UserRole.PRODUCTION_MANAGER),
