@@ -168,6 +168,11 @@ def export_production_variance_csv(
             c.cost_per_unit,
             c.standard_cost_per_unit,
             c.cost_variance,
+            c.yield_variance_pct,
+            "; ".join(
+                f"{name}={values.get('variance_pct')}%"
+                for name, values in (c.consumption_variances or {}).items()
+            ),
         ]
         for c in costings
     ]
@@ -175,7 +180,8 @@ def export_production_variance_csv(
         rows,
         [
             "Batch No", "Production Order ID", "Good Units", "RM Cost", "Packaging Cost",
-            "Labour Cost", "Overhead Cost", "Total Cost", "Cost Per Packet", "Standard Cost", "Variance",
+            "Labour Cost", "Overhead Cost", "Total Cost", "Cost Per Packet", "Standard Cost",
+            "Cost Variance", "Yield Variance %", "Material Consumption Variances",
         ],
         "production_variance.csv",
     )
