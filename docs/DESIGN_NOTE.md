@@ -82,6 +82,6 @@ The benchmark uses the exercise's assumed 5% GST rate. Intra-state supplies spli
 - **Salesman:** Customer and sales-order entry/submission.
 - **Storekeeper:** Stock, material, purchase/GRN and dispatch operations.
 - **Production Manager:** BOM and production execution.
-- **Accountant:** Invoices, receipts/payments, expenses and financial reports.
+- **Accountant / Auditor:** Invoices, receipts/payments, expenses and financial reports, with read-only audit review.
 
 Known prototype limitations: several monetary database columns still use floating-point storage even though GST arithmetic uses Python `Decimal`; migrate persisted money to integer paise or fixed-precision decimal before financial production use. SQLite does not provide PostgreSQL-style row-level locking, so SQLAlchemy `with_for_update()` is not a high-concurrency lock guarantee. E-invoicing, e-way bill and government portal integration are outside this prototype.
