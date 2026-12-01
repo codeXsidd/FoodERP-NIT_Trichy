@@ -241,6 +241,31 @@ def test_nittrichy_murukku_200g_benchmark(client, db_session, auth_headers):
     assert production_response.status_code == 201, production_response.text
     production_order = production_response.json()
 
+    labour_expense = client.post(
+        "/api/v1/expenses",
+        headers=accountant,
+        json={
+            "category": "SALARIES",
+            "description": "NIT benchmark direct labour",
+            "amount": 1200.0,
+            "payment_mode": "CASH",
+            "reference_no": "NIT-BENCHMARK-LABOUR",
+        },
+    )
+    assert labour_expense.status_code == 201, labour_expense.text
+    overhead_expense = client.post(
+        "/api/v1/expenses",
+        headers=accountant,
+        json={
+            "category": "UTILITIES",
+            "description": "NIT benchmark gas and power",
+            "amount": 600.0,
+            "payment_mode": "CASH",
+            "reference_no": "NIT-BENCHMARK-UTILITIES",
+        },
+    )
+    assert overhead_expense.status_code == 201, overhead_expense.text
+
     completion_response = client.post(
         f"/api/v1/productions/{production_order['id']}/complete",
         headers=production,
@@ -397,6 +422,9 @@ def test_nittrichy_murukku_200g_benchmark(client, db_session, auth_headers):
     assert invoice_row.outstanding_amount == pytest.approx(3875.0)
     assert costing_row.total_production_cost == pytest.approx(5855.0)
     assert costing_row.cost_per_unit == pytest.approx(31.14)
+    assert costing_row.yield_variance_pct == pytest.approx(-6.0)
+    assert costing_row.consumption_variances["raw_material:Cooking oil"]["variance_pct"] == pytest.approx(5.0)
+    assert db_session.query(__import__("app.models.finance", fromlist=["Expense"]).Expense).count() == 2
 
     # 9. Check that every required stock movement has a source ledger record.
     from app.models.inventory import InventoryLedger
