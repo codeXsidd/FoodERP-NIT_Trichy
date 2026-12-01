@@ -14,7 +14,7 @@
 - `SALESMAN`: Customer management and Sales Order creation/submission.
 - `STOREKEEPER`: Master items, inventory adjustments, Purchase Orders, GRNs, and Dispatches.
 - `PRODUCTION_MANAGER`: Versioned BOMs and Production Order execution/completion.
-- `ACCOUNTANT`: GST Invoice generation, Customer/Supplier Payments, Factory Expenses, and Financial Reports.
+- `ACCOUNTANT`: GST Invoice generation, Customer/Supplier Payments, Factory Expenses, Financial Reports, and read-only audit review.
 - `OWNER`: Read-only access to the dashboard, reports, and audit trail; no operational writes or user administration.
 
 ## 3. Data Integrity & Accounting Guarantees
