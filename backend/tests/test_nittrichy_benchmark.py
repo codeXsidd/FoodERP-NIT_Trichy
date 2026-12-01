@@ -6,7 +6,7 @@ It uses the isolated temporary SQLite database from conftest.py.
 
 import pytest
 
-from app.models.master import (
+from app.models.finance import Expense, ProductionCosting\nfrom app.models.inventory import InventoryLedger\nfrom app.models.invoice import Invoice\nfrom app.models.master import (
     Customer,
     PackagingMaterial,
     Product,
@@ -413,8 +413,8 @@ def test_nittrichy_murukku_200g_benchmark(client, db_session, auth_headers):
 
     db_session.refresh(retailer)
     db_session.refresh(product)
-    invoice_row = db_session.query(__import__("app.models.invoice", fromlist=["Invoice"]).Invoice).filter_by(id=invoice["id"]).one()
-    costing_row = db_session.query(__import__("app.models.finance", fromlist=["ProductionCosting"]).ProductionCosting).filter_by(
+    invoice_row = db_session.query(Invoice).filter_by(id=invoice["id"]).one()
+    costing_row = db_session.query(ProductionCosting).filter_by(
         production_order_id=production_order["id"]
     ).one()
 
@@ -424,9 +424,34 @@ def test_nittrichy_murukku_200g_benchmark(client, db_session, auth_headers):
     assert costing_row.cost_per_unit == pytest.approx(31.14)
     assert costing_row.yield_variance_pct == pytest.approx(-6.0)
     assert costing_row.consumption_variances["raw_material:Cooking oil"]["variance_pct"] == pytest.approx(5.0)
-    assert db_session.query(__import__("app.models.finance", fromlist=["Expense"]).Expense).count() == 2
+    assert db_session.query(Expense).count() == 2
 
-    # 9. Check that every required stock movement has a source ledger record.
+    # 9. Verify reconciliation exports and executive PDF report.
+    gst_summary = client.get("/api/v1/reports/gst-summary", headers=accountant)
+    assert gst_summary.status_code == 200, gst_summary.text
+    assert gst_summary.json()["total_taxable_value"] == pytest.approx(7500.0)
+    assert gst_summary.json()["total_cgst"] == pytest.approx(187.50)
+    assert gst_summary.json()["total_sgst"] == pytest.approx(187.50)
+    assert gst_summary.json()["grand_total"] == pytest.approx(7875.0)
+
+    for report_path in [
+        "/api/v1/reports/sales/csv",
+        "/api/v1/reports/purchases/csv",
+        "/api/v1/reports/stock-summary/csv",
+        "/api/v1/reports/inventory/csv",
+        "/api/v1/reports/production-variance/csv",
+        "/api/v1/reports/collections/csv",
+        "/api/v1/reports/outstanding/csv",
+    ]:
+        report_response = client.get(report_path, headers=accountant)
+        assert report_response.status_code == 200, f"{report_path}: {report_response.text}"
+        assert "text/csv" in report_response.headers["content-type"]
+
+    pdf_response = client.get("/api/v1/reports/audit-summary/pdf", headers=accountant)
+    assert pdf_response.status_code == 200, pdf_response.text
+    assert pdf_response.content.startswith(b"%PDF-1.4")
+
+    # 10. Check that every required stock movement has a source ledger record.
     from app.models.inventory import InventoryLedger
 
     ledger = db_session.query(InventoryLedger).all()
