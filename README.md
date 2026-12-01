@@ -76,7 +76,7 @@ Open `http://localhost:5173` in your browser. Vite proxies `/api/*` requests to 
 | Salesman | `salesman` | `sales123` | Customers, sales orders |
 | Storekeeper | `storekeeper` | `store123` | Inventory, purchases, GRN, dispatches |
 | Production Manager | `production` | `prod123` | BOMs, production orders, batch completion |
-| Accountant | `accountant` | `acc123` | GST invoices, payments, expenses, reports |
+| Accountant / Auditor | `accountant` | `acc123` | GST invoices, payments, expenses, reports, read-only audit review |
 | Owner (read-only) | `owner` | `owner123` | Dashboard, reports, audit trail (read-only) |
 
 ---
