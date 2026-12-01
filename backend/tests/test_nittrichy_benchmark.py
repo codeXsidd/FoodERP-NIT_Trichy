@@ -6,7 +6,10 @@ It uses the isolated temporary SQLite database from conftest.py.
 
 import pytest
 
-from app.models.finance import Expense, ProductionCosting\nfrom app.models.inventory import InventoryLedger\nfrom app.models.invoice import Invoice\nfrom app.models.master import (
+from app.models.finance import Expense, ProductionCosting
+from app.models.inventory import InventoryLedger
+from app.models.invoice import Invoice
+from app.models.master import (
     Customer,
     PackagingMaterial,
     Product,
@@ -452,8 +455,6 @@ def test_nittrichy_murukku_200g_benchmark(client, db_session, auth_headers):
     assert pdf_response.content.startswith(b"%PDF-1.4")
 
     # 10. Check that every required stock movement has a source ledger record.
-    from app.models.inventory import InventoryLedger
-
     ledger = db_session.query(InventoryLedger).all()
     assert any(x.transaction_type == "PURCHASE_RECEIPT" and x.item_id == flour.id and x.quantity_in == 60.0 for x in ledger)
     assert any(x.transaction_type == "MATERIAL_ISSUE" and x.item_id == flour.id and x.quantity_out == 40.0 for x in ledger)
