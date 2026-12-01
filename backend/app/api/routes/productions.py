@@ -1,5 +1,6 @@
 """Production Planning, Issue, Execution, Output, and Costing routes."""
 
+import json
 import uuid
 from datetime import datetime, timezone
 from typing import List, Optional
@@ -216,7 +217,25 @@ def complete_production(
     )
     db.add(output_entry)
 
-    # 3. Calculate Cost Variance against BOM Standard Cost
+    # 3. Calculate yield and per-material consumption variances against the BOM.
+    yield_variance_pct = round(
+        ((data.actual_output_qty - order.planned_quantity) / order.planned_quantity) * 100.0,
+        2,
+    ) if order.planned_quantity > 0 else 0.0
+    consumption_variances = {}
+    for pc in order.consumptions:
+        variance_pct = (
+            round(((pc.actual_consumed_qty - pc.planned_qty) / pc.planned_qty) * 100.0, 2)
+            if pc.planned_qty > 0 else None
+        )
+        key = f"{pc.item_type}:{pc.item_name}"
+        consumption_variances[key] = {
+            "planned_quantity": pc.planned_qty,
+            "actual_quantity": pc.actual_consumed_qty,
+            "variance_pct": variance_pct,
+        }
+
+    # 4. Calculate Cost Variance against BOM Standard Cost
     std_unit_cost = order.bom.standard_cost if order.bom else actual_unit_cost
     cost_variance = round(actual_unit_cost - std_unit_cost, 2)
 
@@ -235,10 +254,12 @@ def complete_production(
         cost_variance=cost_variance,
         material_variance=round(total_rm_cost - (order.planned_quantity * std_unit_cost * 0.7), 2),
         wastage_variance=round(data.wastage_qty - (order.planned_quantity * 0.02), 2),
+        yield_variance_pct=yield_variance_pct,
+        consumption_variances=consumption_variances,
     )
     db.add(costing)
 
-    # 4. Mark order as completed
+    # 5. Mark order as completed
     order.status = "COMPLETED"
     order.actual_output_qty = data.actual_output_qty
     order.rejected_qty = data.rejected_qty
