@@ -1,7 +1,7 @@
 """Payments, Expenses, and Production Costing models."""
 
 from datetime import datetime, timezone
-from sqlalchemy import Column, DateTime, Float, ForeignKey, Integer, String, Text
+from sqlalchemy import Column, DateTime, Float, ForeignKey, Integer, JSON, String, Text
 from sqlalchemy.orm import relationship
 from app.db.base import Base
 
@@ -61,6 +61,8 @@ class ProductionCosting(Base):
     cost_variance = Column(Float, default=0.0, nullable=False)
     material_variance = Column(Float, default=0.0, nullable=False)
     wastage_variance = Column(Float, default=0.0, nullable=False)
+    yield_variance_pct = Column(Float, default=0.0, nullable=False)
+    consumption_variances = Column(JSON, default=dict, nullable=False)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
 
     production_order = relationship("ProductionOrder")
