@@ -72,3 +72,9 @@ def test_owner_cannot_read_operational_module_data(client, auth_headers):
     headers = auth_headers("owner", "OWNER")
     assert client.get("/api/v1/customers", headers=headers).status_code == 403
     assert client.get("/api/v1/inventory/ledger", headers=headers).status_code == 403
+
+
+def test_accountant_can_read_audit_logs(client, auth_headers):
+    headers = auth_headers("accountant", "ACCOUNTANT")
+    response = client.get("/api/v1/audit", headers=headers)
+    assert response.status_code == 200
