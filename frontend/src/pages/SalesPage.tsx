@@ -81,7 +81,7 @@ export const SalesPage: React.FC = () => {
       key: 'actions',
       header: 'Workflow',
       render: (r) => (
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {r.status === 'DRAFT' && (
             <button type="button" onClick={() => salesApi.submit(r.id).then(load)} className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium rounded bg-indigo-50 text-indigo-700 hover:bg-indigo-100">
               <Send className="w-3 h-3" /> Submit
