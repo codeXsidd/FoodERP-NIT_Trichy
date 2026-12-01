@@ -37,7 +37,13 @@ class Settings(BaseSettings):
     def validate_production_secret(self):
         """Refuse the known development key in production deployments."""
         if self.APP_ENV.lower() == "production":
-            if self.SECRET_KEY == "local-development-only-change-me-32-bytes" or len(self.SECRET_KEY) < 32:
+            if (
+                self.SECRET_KEY in {
+                    "local-development-only-change-me-32-bytes",
+                    "replace-with-a-unique-random-secret-of-at-least-32-characters",
+                }
+                or len(self.SECRET_KEY) < 32
+            ):
                 raise ValueError("Production APP_ENV requires a unique SECRET_KEY of at least 32 characters.")
         return self
 
