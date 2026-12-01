@@ -380,6 +380,8 @@ export interface ProductionCosting {
   cost_variance: number;
   material_variance: number;
   wastage_variance: number;
+  yield_variance_pct: number;
+  consumption_variances: Record<string, { planned_quantity: number; actual_quantity: number; variance_pct: number | null }>;
   created_at: string;
 }
 
