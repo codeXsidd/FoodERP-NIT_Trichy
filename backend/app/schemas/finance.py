@@ -1,7 +1,7 @@
 """Payments, Expenses, and Costing schemas."""
 
 from datetime import datetime
-from typing import Optional
+from typing import Dict, Optional
 from pydantic import BaseModel, Field
 
 
@@ -77,6 +77,8 @@ class ProductionCostingResponse(BaseModel):
     cost_variance: float
     material_variance: float
     wastage_variance: float
+    yield_variance_pct: float
+    consumption_variances: Dict[str, Dict[str, Optional[float]]]
     created_at: datetime
 
     class Config:
