@@ -42,9 +42,13 @@ export const LoginPage: React.FC = () => {
       await login(data.username, data.password);
       navigate('/', { replace: true });
     } catch (err: unknown) {
+      const axiosErr = err as { response?: { status?: number; data?: { detail?: string } } };
+      const status = axiosErr?.response?.status;
       const msg =
-        (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail ||
-        'Authentication failed. Please check your credentials.';
+        status === 404 || status === 405
+          ? `Backend API unavailable (${status}). Start the FastAPI server or configure VITE_API_BASE_URL.`
+          : axiosErr?.response?.data?.detail ||
+            'Authentication failed. Please check your credentials.';
       setError(msg);
     }
   };

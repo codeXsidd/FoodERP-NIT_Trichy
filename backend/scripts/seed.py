@@ -61,7 +61,6 @@ def seed_database() -> None:
             ("storekeeper", "store@fooderp.local", "Murugan Vel", "store123", UserRole.STOREKEEPER),
             ("production", "prod@fooderp.local", "Senthil Kumar", "prod123", UserRole.PRODUCTION_MANAGER),
             ("accountant", "accounts@fooderp.local", "Meenakshi Sundaram", "acc123", UserRole.ACCOUNTANT),
-            ("owner", "owner@fooderp.local", "Factory Owner", "owner123", UserRole.OWNER),
         ]
         user_map = {}
         for username, email, full_name, pwd, role in users_data:
