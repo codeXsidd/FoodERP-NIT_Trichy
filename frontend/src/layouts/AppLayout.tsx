@@ -39,6 +39,14 @@ interface NavGroup {
   items: NavItem[];
 }
 
+const OPERATIONAL_ROLES: UserRole[] = [
+  'ADMIN',
+  'SALESMAN',
+  'STOREKEEPER',
+  'PRODUCTION_MANAGER',
+  'ACCOUNTANT',
+];
+
 const NAV_GROUPS: NavGroup[] = [
   {
     title: 'Overview',
@@ -47,31 +55,31 @@ const NAV_GROUPS: NavGroup[] = [
   {
     title: 'Master Data',
     items: [
-      { to: '/customers', label: 'Customers', icon: <Users className="w-4 h-4" /> },
-      { to: '/suppliers', label: 'Suppliers', icon: <Factory className="w-4 h-4" /> },
-      { to: '/products', label: 'Finished Products', icon: <Package className="w-4 h-4" /> },
-      { to: '/raw-materials', label: 'Raw Materials', icon: <Layers className="w-4 h-4" /> },
-      { to: '/packaging', label: 'Packaging', icon: <Box className="w-4 h-4" /> },
+      { to: '/customers', label: 'Customers', icon: <Users className="w-4 h-4" />, roles: OPERATIONAL_ROLES },
+      { to: '/suppliers', label: 'Suppliers', icon: <Factory className="w-4 h-4" />, roles: OPERATIONAL_ROLES },
+      { to: '/products', label: 'Finished Products', icon: <Package className="w-4 h-4" />, roles: OPERATIONAL_ROLES },
+      { to: '/raw-materials', label: 'Raw Materials', icon: <Layers className="w-4 h-4" />, roles: OPERATIONAL_ROLES },
+      { to: '/packaging', label: 'Packaging', icon: <Box className="w-4 h-4" />, roles: OPERATIONAL_ROLES },
     ],
   },
   {
     title: 'Production & Stock',
     items: [
-      { to: '/inventory', label: 'Inventory Ledger', icon: <Warehouse className="w-4 h-4" /> },
-      { to: '/bom', label: 'Bill of Materials', icon: <ClipboardList className="w-4 h-4" /> },
-      { to: '/purchases', label: 'Purchases & GRN', icon: <ShoppingCart className="w-4 h-4" /> },
-      { to: '/production', label: 'Production Runs', icon: <Activity className="w-4 h-4" /> },
-      { to: '/costings', label: 'Batch Costings', icon: <Calculator className="w-4 h-4" /> },
+      { to: '/inventory', label: 'Inventory Ledger', icon: <Warehouse className="w-4 h-4" />, roles: OPERATIONAL_ROLES },
+      { to: '/bom', label: 'Bill of Materials', icon: <ClipboardList className="w-4 h-4" />, roles: OPERATIONAL_ROLES },
+      { to: '/purchases', label: 'Purchases & GRN', icon: <ShoppingCart className="w-4 h-4" />, roles: OPERATIONAL_ROLES },
+      { to: '/production', label: 'Production Runs', icon: <Activity className="w-4 h-4" />, roles: OPERATIONAL_ROLES },
+      { to: '/costings', label: 'Batch Costings', icon: <Calculator className="w-4 h-4" />, roles: OPERATIONAL_ROLES },
     ],
   },
   {
     title: 'Sales & Finance',
     items: [
-      { to: '/sales', label: 'Sales Orders', icon: <FileText className="w-4 h-4" /> },
-      { to: '/invoices', label: 'GST Invoices', icon: <Receipt className="w-4 h-4" /> },
-      { to: '/dispatches', label: 'Dispatches', icon: <Truck className="w-4 h-4" /> },
-      { to: '/payments', label: 'Payments', icon: <CreditCard className="w-4 h-4" /> },
-      { to: '/expenses', label: 'Expenses', icon: <FileSpreadsheet className="w-4 h-4" /> },
+      { to: '/sales', label: 'Sales Orders', icon: <FileText className="w-4 h-4" />, roles: OPERATIONAL_ROLES },
+      { to: '/invoices', label: 'GST Invoices', icon: <Receipt className="w-4 h-4" />, roles: OPERATIONAL_ROLES },
+      { to: '/dispatches', label: 'Dispatches', icon: <Truck className="w-4 h-4" />, roles: OPERATIONAL_ROLES },
+      { to: '/payments', label: 'Payments', icon: <CreditCard className="w-4 h-4" />, roles: OPERATIONAL_ROLES },
+      { to: '/expenses', label: 'Expenses', icon: <FileSpreadsheet className="w-4 h-4" />, roles: OPERATIONAL_ROLES },
     ],
   },
   {
