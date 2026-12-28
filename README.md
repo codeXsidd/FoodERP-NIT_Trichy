@@ -108,3 +108,17 @@ Create a safe online SQLite backup to `backend/data/backups/`:
 ```powershell
 .\.venv\Scripts\python.exe backend\scripts\backup.py
 ```
+
+---
+
+## Vercel Frontend Deployment
+
+Vercel deploys the React + Vite frontend (`frontend/dist`) as a static SPA:
+
+- **Root Directory:** `frontend`
+- **Build Command:** `npm run build`
+- **Output Directory:** `dist`
+- **SPA Routing:** Configured in `frontend/vercel.json` (`/((?!api/).*)` → `/index.html`, keeping `/api/*` excluded so missing API routes return `404` instead of HTML).
+- **Environment Variable:** Set `VITE_API_BASE_URL` to your hosted FastAPI backend URL (see `frontend/.env.example`, e.g. `https://your-backend-host/api/v1`), and include your Vercel origin in backend `CORS_ORIGINS`.
+
+> **Note:** Local SQLite (`backend/data/fooderp.db`) is not hosted by Vercel. To log in and persist data on the Vercel URL, run the FastAPI backend separately over HTTPS and point `VITE_API_BASE_URL` to it.
